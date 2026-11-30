@@ -2,6 +2,8 @@
 
 **Finalidade:** apoiar avaliação técnica e investigação de defeitos. Este documento descreve o comportamento implementado; não certifica que os dados ou regras reproduzem todos os critérios oficiais da competição.
 
+**Requisito de produto a observar:** a ferramenta “Já tem placares exatos na cabeça?” deve ser independente dos desejos “Quero ver cair” e “Quero ver escapar”. No código descrito abaixo, os placares exatos atualmente restringem a enumeração dos cenários desses desejos. Essa ligação é uma divergência conhecida em relação ao requisito informado pelo solicitante e deve ser considerada um defeito funcional a corrigir. O resultado que a ferramenta de placares deve apresentar de forma independente ainda precisa ser definido.
+
 ## 1. Visão geral
 
 Aplicação estática para brincar com a última rodada do Brasileirão 2026. A pessoa escolhe clubes que deseja ver no Z-4 e clubes que quer salvar; o simulador enumera combinações de resultados que satisfazem os desejos. Uma área separada projeta a tabela a partir de palpites de três IAs.
@@ -187,14 +189,15 @@ Use esta lista como trilha de revisão, não como declaração de defeitos confi
 3. **Desempate final:** inspecionar `teams.indexOf(a)` sobre objetos clonados; o valor é `-1` para todas as equipes. Verificar explicitamente se a ordem de origem é o fallback desejado.
 4. **Classificação com placares exatos:** comparar gols, vitórias e saldo para placares acima de 1; confirmar limites de 0–20 e cenários de empate no corte.
 5. **Entradas parciais/inválidas:** avaliar se apagar um dos campos deve remover a fixação imediatamente (comportamento atual), e acessibilidade/feedback de validação dos campos numéricos.
-6. **Enumeração:** confirmar quantidade máxima, filtro de desejos, ausência de duplicatas e responsividade com 59.049 combinações e listas grandes. Todas as folhas válidas são mantidas em memória.
-7. **Regra visual de impacto:** validar se `teams.slice(11)` é a definição correta de “jogo que pode mexer no Z-4”; o rótulo atual não recalcula impacto por cenário.
-8. **Estado e URL:** testar parâmetros repetidos, malformados, conflito `cai`/`fica`, `REM`/`CHA` em `fica`, link aberto em caminho de Pages de projeto, atualização ao limpar e compartilhar antes de simular.
-9. **Ordenação/paginação:** conferir que as três ordenações produzem ordem estável e que a carga incremental não duplica/omite cartões após nova simulação ou troca de ordenação.
-10. **Palpites de IA:** conferir que cada modelo tem exatamente uma chave por jogo e placar inteiro não negativo; validar siglas do CSV e garantir que fallback 0×0 não esconda ausência de dados.
-11. **Recursos externos:** testar escudos e logos sem rede, respostas sem miniaturas, cache expirado/corrompido, falha de `localStorage` e nomes de páginas alterados.
-12. **Inicialização e deploy:** validar que a ordem dos scripts é mantida, todos os arquivos estão no artifact, o Pages está habilitado para GitHub Actions e o workflow falha claramente se um arquivo essencial faltar.
-13. **Acessibilidade e mobile:** testar teclado, foco, leitores de tela, contraste dos resultados esmaecidos, telas estreitas e rolagem automática após simular/selecionar IA.
+6. **Separação de funcionalidades (divergência confirmada):** placares exatos hoje alteram as combinações que atendem aos desejos de queda/salvação e são compartilhados nos mesmos parâmetros. O requisito é que os dois fluxos sejam independentes. Definir e implementar uma saída própria para placares exatos; validar que alterar esses campos não mude a lista de cenários de queda/salvação, e vice-versa.
+7. **Enumeração:** confirmar quantidade máxima, filtro de desejos, ausência de duplicatas e responsividade com 59.049 combinações e listas grandes. Todas as folhas válidas são mantidas em memória.
+8. **Regra visual de impacto:** validar se `teams.slice(11)` é a definição correta de “jogo que pode mexer no Z-4”; o rótulo atual não recalcula impacto por cenário.
+9. **Estado e URL:** testar parâmetros repetidos, malformados, conflito `cai`/`fica`, `REM`/`CHA` em `fica`, link aberto em caminho de Pages de projeto, atualização ao limpar e compartilhar antes de simular. O parâmetro `placares` está atualmente acoplado aos desejos e precisará ser revisado ao separar os fluxos.
+10. **Ordenação/paginação:** conferir que as três ordenações produzem ordem estável e que a carga incremental não duplica/omite cartões após nova simulação ou troca de ordenação.
+11. **Palpites de IA:** conferir que cada modelo tem exatamente uma chave por jogo e placar inteiro não negativo; validar siglas do CSV e garantir que fallback 0×0 não esconda ausência de dados.
+12. **Recursos externos:** testar escudos e logos sem rede, respostas sem miniaturas, cache expirado/corrompido, falha de `localStorage` e nomes de páginas alterados.
+13. **Inicialização e deploy:** validar que a ordem dos scripts é mantida, todos os arquivos estão no artifact, o Pages está habilitado para GitHub Actions e o workflow falha claramente se um arquivo essencial faltar.
+14. **Acessibilidade e mobile:** testar teclado, foco, leitores de tela, contraste dos resultados esmaecidos, telas estreitas e rolagem automática após simular/selecionar IA.
 
 ## 12. Glossário curto
 
