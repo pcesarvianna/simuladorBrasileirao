@@ -39,9 +39,9 @@ As constatações sobre contagens, tempo de execução, layout estreito, rede e 
 | P3.1 | Implementado | `league-engine.js` centraliza classificação, pontuação, desempate técnico, validação e enumeração compartilhados. |
 | P3.2 | Implementado inicialmente | Sete regressões Node cobrem dados, placares, regras de corte e contagem; o workflow executa validação e testes antes do Pages. Regressões DOM/fluxo completo ainda podem ampliar cobertura. |
 | P3.3 | Parcial | Os cenários armazenam dados compactos e tabelas completas são recalculadas sob demanda. Benchmark em celulares e decisão sobre Web Worker ainda pendentes. |
-| P3.4 | Implementado no workflow | Falha de sintaxe/testes impede deploy; o sucesso de um deploy real após esta alteração ainda precisa ser conferido no Actions/Pages. |
+| P3.4 | Implementado e publicado | O workflow executou validação/testes e concluiu com sucesso; deploy registrado em [GitHub Actions](https://github.com/pcesarvianna/simuladorBrasileirao/actions/runs/46480455687). |
 
-As mudanças de dados são transparentes, mas não equivalem a certificação: a aplicação informa os nomes dos CSVs e que a data de extração não está registrada. A premissa de Remo e Chapecoense fixos precisa ser revalidada ao atualizar os arquivos.
+As mudanças de dados são transparentes, mas não equivalem a certificação: a aplicação informa os nomes dos CSVs e que a data de extração não está registrada. A premissa de Remo e Chapecoense fixos precisa ser revalidada ao atualizar os arquivos. O deploy do commit de implementação foi concluído com sucesso.
 
 ## 3. Diretrizes para as mudanças
 
