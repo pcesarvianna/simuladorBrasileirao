@@ -59,7 +59,7 @@ Cada item de `LEAGUE_DATA.matches` é um par `[mandanteId, visitanteId]`. A orde
 9. Bahia × Atlético-MG
 10. Remo × Corinthians
 
-A ordem é relevante para a montagem dos códigos internos das combinações, dos cartões, dos campos de placar e das URLs compartilhadas.
+A ordem é relevante para a montagem dos códigos internos das combinações, dos cartões, dos campos de placar e das URLs compartilhadas. A validação exige que cada clube dispute exatamente uma partida na rodada; clubes repetidos ou ausentes geram erro na inicialização.
 
 ### 3.3 Fontes fornecidas
 
@@ -105,7 +105,7 @@ O algoritmo recursivo do fluxo de queda/salvação percorre as dez partidas sem 
 
 Os cenários que passam são retidos em memória em forma compacta (placares, quarteto do Z-4 e métricas de ordenação; tabelas completas são recalculadas quando solicitadas). O máximo antes do filtro é `3^10 = 59.049` folhas. A enumeração não usa probabilidades nem tenta estimar resultados reais. Como cada placar-base tem diferença de gols +1, 0 ou −1, saldo e gols pró/contra são considerados na tabela, mas o usuário não varia manualmente a margem de vitória nesse fluxo.
 
-Se as escolhas falharem somente porque dois clubes empatam entre 16º e 17º em todos os critérios disponíveis, o cenário é mantido como provisório e marcado como dependente de desempate ausente. Os demais cenários que não satisfazem os desejos são descartados. O resumo informa quantos cenários são ambíguos.
+Se as escolhas falharem somente porque dois clubes empatam entre 16º e 17º em todos os critérios disponíveis, o cenário é mantido como provisório e marcado como dependente de desempate ausente. O cartão apresenta o Z-4 condicionado ao desempate favorável às escolhas; a classificação completa continua usando a ordem inicial como fallback técnico, explicitado junto à tabela. Os demais cenários que não satisfazem os desejos são descartados. O resumo informa quantos cenários são ambíguos.
 
 ### 5.4 Laboratório independente de placares parciais
 
@@ -127,7 +127,7 @@ Ao trocar ordenação, a lista e o contador de página são reiniciados, mas o c
 
 ### 5.6 Destaque de jogos que mexem na zona
 
-Para cada cartão e cada partida, o renderizador substitui aquele resultado pelos outros dois placares-base, recalcula a tabela e compara os quatro IDs rebaixados. A partida recebe destaque se alguma alternativa trocar o conjunto do Z-4. Caso contrário, fica cinza com a indicação de que a troca não muda os quatro últimos **neste modelo**. A checagem não cobre placares fora da base nem desempates oficiais ausentes.
+Para cada cartão e cada partida, o renderizador substitui aquele resultado pelos outros dois placares-base, recalcula a tabela e compara os quatro IDs rebaixados. A partida recebe destaque se alguma alternativa trocar o conjunto do Z-4. Caso contrário, fica cinza com a indicação de que a troca não muda os quatro últimos **neste modelo**. A comparação usa a ordem inicial como fallback quando há empate no corte, mesmo em cartões que mostram um Z-4 condicionado aos desejos; ela não cobre placares fora da base nem desempates oficiais ausentes.
 
 ### 5.7 Cenário ilustrativo Inter e Grêmio
 
@@ -169,7 +169,7 @@ Depois de simular, a URL é atualizada com `history.replaceState` e os parâmetr
 | `fica` | IDs separados por vírgula para `wishes.up`. |
 | `placares` | Pares separados por vírgula no formato `HOME-AWAY:golsHome-golsAway`. |
 
-Os botões de compartilhar copiam a URL atual pela Clipboard API; se o navegador negar, abre um prompt para copiar manualmente. Ao abrir uma URL, IDs desconhecidos são ignorados com aviso; placares só são aceitos se o valor bruto tiver a sintaxe completa `golsHome-golsAway`, corresponder a um jogo existente e contiver inteiros de 0 a 20. Valores inválidos e parâmetros repetidos geram um aviso sem aplicar um zero implícito. Se um time aparecer em `cai` e `fica`, prevalece `cai` e a pessoa recebe aviso. O estado da URL restaura campos e escolhas, mas não executa nenhuma simulação automaticamente. A pessoa escolhe qual fluxo calcular.
+Os botões de compartilhar copiam a URL atual pela Clipboard API; se o navegador negar, abre um prompt para copiar manualmente. Como todos os botões compartilham os dois fluxos, um placar incompleto ou inválido impede o compartilhamento e recebe um aviso até ser corrigido ou limpo. Ao abrir uma URL, IDs desconhecidos são ignorados com aviso; placares só são aceitos se o valor bruto tiver a sintaxe completa `golsHome-golsAway`, corresponder a um jogo existente e contiver inteiros de 0 a 20. Valores inválidos e parâmetros repetidos geram um aviso sem aplicar um zero implícito. Se um time aparecer em `cai` e `fica`, prevalece `cai` e a pessoa recebe aviso. O estado da URL restaura campos e escolhas, mas não executa nenhuma simulação automaticamente. A pessoa escolhe qual fluxo calcular.
 
 A URL é atualizada ao calcular qualquer um dos fluxos ou ao clicar em “Compartilhar”. Assim, o compartilhamento captura o estado corrente de ambos os fluxos, mesmo que só um tenha sido calculado. Os botões de limpar não reescrevem a URL até o próximo cálculo ou compartilhamento.
 

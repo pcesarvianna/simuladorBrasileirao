@@ -37,7 +37,7 @@ As constatações sobre contagens, tempo de execução, layout estreito, rede e 
 | P2.2 | Implementado | Tabela completa pode ser aberta sob demanda nos cartões; ordenação “Mais dramáticos” explica a regra. |
 | P2.3 | Parcial | Adicionados estados acessíveis, foco após cálculo, foco visível, contraste dos cartões esmaecidos, avisos e suporte a movimento reduzido. Auditoria com leitor de tela e dispositivos reais continua pendente. |
 | P3.1 | Implementado | `league-engine.js` centraliza classificação, pontuação, desempate técnico, validação e enumeração compartilhados. |
-| P3.2 | Implementado inicialmente | Sete regressões Node cobrem dados, placares, regras de corte e contagem; o workflow executa validação e testes antes do Pages. Regressões DOM/fluxo completo ainda podem ampliar cobertura. |
+| P3.2 | Implementado inicialmente | Regressões Node cobrem dados, placares, regras de corte e contagem; o workflow executa validação e testes antes do Pages. Regressões DOM/fluxo completo ainda podem ampliar cobertura. |
 | P3.3 | Parcial | Os cenários armazenam dados compactos e tabelas completas são recalculadas sob demanda. Benchmark em celulares e decisão sobre Web Worker ainda pendentes. |
 | P3.4 | Implementado e publicado | O workflow executou validação/testes e concluiu com sucesso; deploy registrado em [GitHub Actions](https://github.com/pcesarvianna/simuladorBrasileirao/actions/runs/46480455687). |
 

@@ -33,7 +33,7 @@
       if ([team.gf,team.ga,team.gd].every(Number.isInteger) && team.gd !== team.gf-team.ga) errors.push(`${team.id}: saldo incompatível com gols pró/contra.`);
     });
     for(const fixedId of ['REM','CHA'])if(!ids.has(fixedId))errors.push(`Clube rebaixado fixo ausente: ${fixedId}.`);
-    const fixtureIds = new Set();
+    const fixtureIds = new Set(), scheduledIds = new Set();
     matches.forEach((match,i) => {
       if (!Array.isArray(match) || match.length !== 2 || !ids.has(match[0]) || !ids.has(match[1]) || match[0] === match[1]) {
         errors.push(`Partida ${i+1} contém clube inválido.`); return;
@@ -41,7 +41,12 @@
       const key = `${match[0]}-${match[1]}`;
       if (fixtureIds.has(key)) errors.push(`Partida duplicada: ${key}.`);
       fixtureIds.add(key);
+      match.forEach(id=>{
+        if(scheduledIds.has(id))errors.push(`Clube com mais de um jogo na rodada: ${id}.`);
+        scheduledIds.add(id);
+      });
     });
+    for(const id of ids)if(!scheduledIds.has(id))errors.push(`Clube sem jogo na rodada: ${id}.`);
     return errors;
   }
 
@@ -90,7 +95,8 @@
     const wrongDown=downIds.filter(id=>!relegated.has(id)),wrongUp=upIds.filter(id=>relegated.has(id));
     const tied=cutoffTie(table);
     const uncertain=Boolean(tied&&wrongDown.every(id=>id===table[15].id)&&wrongUp.every(id=>id===table[16].id)&&(wrongDown.length||wrongUp.length));
-    return {accepted:(!wrongDown.length&&!wrongUp.length)||uncertain,uncertain,tied,wrongDown,wrongUp,relegated:[...relegated]};
+    const matchingRelegated=uncertain?[table[15].id,...table.slice(17).map(team=>team.id)]:[...relegated];
+    return {accepted:(!wrongDown.length&&!wrongUp.length)||uncertain,uncertain,tied,wrongDown,wrongUp,relegated:[...relegated],matchingRelegated};
   }
 
   function enumerateMatchScores(matches,outcomes,fixedScores,visit) {

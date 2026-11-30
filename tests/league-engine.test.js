@@ -50,6 +50,18 @@ test('fallback por ordem inicial é explícito quando os critérios conhecidos e
   assert.equal(outside.accepted,false);
 });
 
+test('desempate provisório apresenta o Z-4 que satisfaz os desejos sem alterar o fallback',()=>{
+  const scores='0002000000'.split('').map(code=>[outcomes[code].home,outcomes[code].away]);
+  const table=engine.projectStandings(teams,matches,scores);
+  const match=engine.evaluateWishes(table,['REM','CHA','MIR'],['GRE']);
+  assert.equal(match.uncertain,true);
+  assert.deepEqual(match.relegated,['GRE','BOT','REM','CHA']);
+  assert.deepEqual(match.matchingRelegated,['MIR','BOT','REM','CHA']);
+  const fallback=engine.evaluateWishes(table,['REM','CHA','GRE'],['MIR']);
+  assert.equal(fallback.uncertain,false);
+  assert.deepEqual(fallback.matchingRelegated,fallback.relegated);
+});
+
 test('enumeração produz 3^10 folhas e respeita um placar fixo',()=>{
   let count=engine.enumerateMatchScores(matches,outcomes,{},()=>{});
   assert.equal(count,59049);
@@ -64,4 +76,12 @@ test('validação detecta clube duplicado e palpite de IA incompleto',()=>{
   assert.ok(engine.validateLeagueData(invalid).some(error=>error.includes('duplicado')));
   const incomplete=global.AI_PICKS.map((pick,index)=>index?pick:{...pick,scores:{...pick.scores,'SAN-BOT':undefined}});
   assert.ok(engine.validateAiPicks(matches,incomplete).some(error=>error.includes('SAN-BOT')));
+});
+
+test('validação exige exatamente um jogo por clube na rodada',()=>{
+  const repeated=matches.map(match=>[...match]);
+  repeated[1][0]='SAN';
+  const errors=engine.validateLeagueData({...global.LEAGUE_DATA,matches:repeated});
+  assert.ok(errors.some(error=>error.includes('mais de um jogo')&&error.includes('SAN')));
+  assert.ok(errors.some(error=>error.includes('sem jogo')&&error.includes('VAS')));
 });
