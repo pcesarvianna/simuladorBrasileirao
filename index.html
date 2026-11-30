@@ -37,9 +37,20 @@
       <div id="scenarioList" class="scenario-list"></div><p class="empty-state" id="noResults" hidden>Nenhum cenário atende todas as escolhas. Que tal trocar um palpite? 🥅</p>
       <div class="method-note"><b>⚙ Como calculamos:</b> cada jogo tem três resultados possíveis (vitória da casa, empate ou vitória visitante), com placares-base 1×0, 1×1 e 0×1. A classificação usa pontos, vitórias, saldo e gols pró. Critérios como confronto direto e cartões não estão disponíveis na base, então cenários empatados nesses critérios podem mudar.</div>
     </section>
+    <section class="ai-section" id="duelo-ias">
+      <div class="ai-heading"><div><div class="eyebrow dark-eyebrow">MESA-REDONDA DIGITAL</div><h2>Qual IA prevê o <em>Z-4?</em></h2><p>Escolha um palpite e veja a tabela final que os placares projetam. Três inteligências, uma rodada de tirar o fôlego.</p></div><div class="ai-stamp" aria-hidden="true">🤖<span>RODADA<br>DE PALPITES</span></div></div>
+      <div class="ai-picker" id="aiPicker" role="group" aria-label="Escolha o palpite de uma inteligência artificial"></div>
+      <div class="ai-board" id="aiBoard" hidden>
+        <div class="ai-board-head"><div id="aiSelectedModel"></div><div class="ai-table-callout"><span>NA DEGOLA</span><strong id="aiRelegatedCount">4</strong><small>times no Z-4</small></div></div>
+        <div class="ai-z4" id="aiZ4"></div>
+        <div class="ai-columns"><div class="ai-table-card"><div class="ai-card-title"><span>🏆</span><div><h3>Classificação projetada</h3><small>Pontos após a 38ª rodada</small></div></div><div class="table-scroll"><table class="standings-table"><thead><tr><th>#</th><th>CLUBE</th><th>PTS</th><th>V</th><th>SG</th><th>GP</th></tr></thead><tbody id="aiStandings"></tbody></table></div><div class="ai-table-legend"><span><i></i> Rebaixados</span><span>Critérios: pontos · vitórias · saldo · gols pró</span></div></div>
+          <div class="ai-score-card"><div class="ai-card-title"><span>🎯</span><div><h3>Os palpites da rodada</h3><small>Placares previstos pela IA</small></div></div><div id="aiScores" class="ai-scores"></div><p class="ai-note">Projeção baseada nos placares informados nos CSVs. Empates em todos os critérios disponíveis podem depender de confronto direto, que não está na base.</p></div></div>
+      </div>
+    </section>
     <section class="fixtures-section"><div class="eyebrow dark-eyebrow">A DECISÃO É AGORA</div><h2>Os jogos da <em>rodada final</em></h2><div id="fixtures" class="fixtures-grid"></div><p class="fixture-date">Todos os jogos às 21h30 · quarta-feira, 2 de dezembro</p></section>
   </main>
   <footer><span class="brand">BOLA<span>DE</span>CRISTAL</span><span>Feito para sofrer junto. ⚽</span><span>Simulador de brincadeira · 2026</span></footer>
   <script src="data.js"></script>
+  <script src="ai-palpites.js"></script>
   <script src="app.js"></script>
 </body></html>
