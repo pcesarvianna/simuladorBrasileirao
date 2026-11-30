@@ -2,7 +2,7 @@
 
 **Finalidade:** apoiar avaliação técnica e investigação de defeitos. Este documento descreve o comportamento implementado; não certifica que os dados ou regras reproduzem todos os critérios oficiais da competição.
 
-**Requisito de produto a observar:** a ferramenta “Já tem placares exatos na cabeça?” deve ser independente dos desejos “Quero ver cair” e “Quero ver escapar”. No código descrito abaixo, os placares exatos atualmente restringem a enumeração dos cenários desses desejos. Essa ligação é uma divergência conhecida em relação ao requisito informado pelo solicitante e deve ser considerada um defeito funcional a corrigir. O resultado que a ferramenta de placares deve apresentar de forma independente ainda precisa ser definido.
+**Regra de separação:** existem dois fluxos independentes. A escolha de clubes calcula as combinações de resultados-base compatíveis com queda/salvação. A entrada de placares parciais fixa os placares informados e gera todas as combinações possíveis para os demais jogos, exibindo a classificação projetada em cada uma. Alterar ou limpar um fluxo não altera o outro.
 
 ## 1. Visão geral
 
@@ -84,26 +84,32 @@ O Z-4 é formado pelas posições 17 a 20, isto é, `table.slice(16)`. Confronto
 - `wishes.down`: clubes que a pessoa deseja ver entre os quatro últimos. Começa com Remo (`REM`) e Chapecoense (`CHA`).
 - `wishes.up`: clubes que a pessoa deseja ver fora do Z-4. Começa vazio.
 - `fixedDown`: conjunto contendo `REM` e `CHA`; eles não podem ser removidos de `down` nem escolhidos em `up`.
-- `exactScores`: placares exatos preenchidos manualmente, indexados pela chave `MANDANTE-VISITANTE`.
+- `exactScores`: placares exatos preenchidos no fluxo independente de placares parciais, indexados pela chave `MANDANTE-VISITANTE`.
 
-Ao selecionar um clube num dos quadros, ele é removido do quadro oposto. Clicar novamente no mesmo quadro remove a seleção, exceto os dois clubes fixos. O botão “Limpar” do quadro de queda remove seleções livres e restaura os dois clubes fixos. “Limpar” do quadro de escape esvazia somente esse grupo. “Limpar escolhas” restaura o estado inicial (dois rebaixados fixos, nenhum clube salvo e nenhum placar travado).
+Ao selecionar um clube num dos quadros, ele é removido do quadro oposto. Clicar novamente no mesmo quadro remove a seleção, exceto os dois clubes fixos. O botão “Limpar” do quadro de queda remove seleções livres e restaura os dois clubes fixos. “Limpar” do quadro de escape esvazia somente esse grupo. “Limpar escolhas” restaura somente os desejos do fluxo de queda/salvação (dois rebaixados fixos, nenhum clube salvo); os placares parciais permanecem intactos.
 
 ### 5.2 Placares exatos
 
-O painel permite informar placares para qualquer jogo. Cada lado aceita inteiro de 0 a 20. Um placar só é fixado quando os dois campos estão preenchidos e passam pela validação nativa do navegador. Campo vazio ou inválido remove aquela partida de `exactScores`; enquanto incompleto, ela volta a ser tratada como livre na enumeração.
+O painel independente permite informar placares para qualquer jogo. Cada lado aceita inteiro de 0 a 20. Um placar só é fixado quando os dois campos estão preenchidos e passam pela validação nativa do navegador. Campo vazio ou inválido remove aquela partida de `exactScores`; enquanto incompleto, ela volta a ser considerada livre neste fluxo.
 
-O botão “Limpar placares fixos” remove todos os placares travados sem alterar os desejos dos quadros. Os jogos livres recebem um dos três placares-base: 1×0 (mandante), 1×1 (empate) ou 0×1 (visitante). Os valores exatos são usados integralmente para pontos, vitórias, saldo e gols pró.
+O botão “Limpar placares” remove todos os placares travados sem alterar os desejos dos quadros. Os jogos livres recebem um dos três placares-base: 1×0 (mandante), 1×1 (empate) ou 0×1 (visitante). Os valores exatos são usados integralmente para pontos, vitórias, saldo e gols pró. A interface exige ao menos um placar completo antes de gerar resultados, evitando listar 59.049 combinações sem uma previsão parcial que inicie o desafio.
 
 ### 5.3 Algoritmo de enumeração e filtro
 
-O algoritmo recursivo percorre as dez partidas. Para cada jogo fixado, segue um único ramo; para cada jogo livre, cria três ramos. Ao chegar ao fim, calcula a tabela completa, identifica os quatro últimos e descarta o cenário se qualquer desejo for violado:
+O algoritmo recursivo do fluxo de queda/salvação percorre as dez partidas sem consultar `exactScores`. Cada jogo cria três ramos, com placares-base 1×0, 1×1 e 0×1. Ao chegar ao fim, calcula a tabela completa, identifica os quatro últimos e descarta o cenário se qualquer desejo for violado:
 
 - todos os IDs de `wishes.down` têm de estar no Z-4;
 - nenhum ID de `wishes.up` pode estar no Z-4.
 
-Os cenários que passam são retidos em memória. Com `m` partidas fixas, o máximo teórico antes do filtro é `3^(10-m)`. Sem placares fixos, são 59.049 folhas. A enumeração não usa probabilidades nem tenta estimar resultados reais.
+Os cenários que passam são retidos em memória. O máximo antes do filtro é `3^10 = 59.049` folhas. A enumeração não usa probabilidades nem tenta estimar resultados reais. Como cada placar-base tem diferença de gols +1, 0 ou −1, saldo e gols pró/contra são considerados na tabela, mas o usuário não varia manualmente a margem de vitória nesse fluxo.
 
-### 5.4 Apresentação, ordenação e paginação
+### 5.4 Laboratório independente de placares parciais
+
+Ao preencher ao menos uma partida, “Gerar combinações restantes” percorre os dez jogos: placares completos são mantidos, e cada jogo sem placar fixo recebe os mesmos três placares-base usados no outro fluxo. A tabela projetada é calculada para cada combinação e o Z-4 é exibido no cartão. Esta saída não filtra resultados pelas escolhas de queda/salvação. Com uma ou mais partidas fixas, no máximo são 19.683 combinações (se apenas uma partida estiver fixa); a lista é apresentada em páginas de 30.
+
+Editar um placar esconde a lista anteriormente gerada até um novo cálculo, para não apresentar projeção desatualizada. O botão de limpar placares só atua neste laboratório. O botão “Limpar escolhas” da ferramenta de queda/salvação não apaga esses placares.
+
+### 5.5 Apresentação, ordenação e paginação
 
 Cada cartão mostra os quatro rebaixados, os dez placares e o número de vitórias dos mandantes. A lista apresenta 60 cartões inicialmente; “Carregar mais cenários” acrescenta os próximos 60. A contagem total mostra os cenários válidos após aplicar os desejos.
 
@@ -115,19 +121,19 @@ Há três ordenações:
 
 Ao trocar ordenação, a lista e o contador de página são reiniciados, mas o conjunto de cenários calculado não muda.
 
-### 5.5 Destaque de jogos que mexem na zona
+### 5.6 Destaque de jogos que mexem na zona
 
 Um jogo é colorido como relevante quando pelo menos um dos clubes está em `relegationContenders`, montado com `teams.slice(11)`: posição inicial 12 em diante, que atualmente inclui Coritiba e todos abaixo dele. Os outros jogos ficam esmaecidos e recebem “não impacta Z-4”.
 
 Esta regra é uma heurística visual baseada na classificação inicial; não é uma análise causal de cada jogo contra cada cenário. Na prática, partidas envolvendo um time fora da lista podem influenciar critérios de desempate por saldo/gols ou deslocamentos de tabela, e a classificação inicial pode não capturar todas as combinações. O rótulo deve ser tratado como explicação simplificada, um ponto importante para avaliação de bugs/UX.
 
-### 5.6 Cenário ilustrativo Inter e Grêmio
+### 5.7 Cenário ilustrativo Inter e Grêmio
 
-É possível digitar manualmente Grêmio 2×0 Mirassol, Cruzeiro 0×1 Internacional e Santos 0×0 Botafogo. Com os demais jogos livres, o algoritmo explora as três opções-base de cada um desses sete jogos. O cenário ilustra como placares exatos podem alterar saldo/gols pró e permitir que Inter e Grêmio escapem. Não há mais botão para preencher esse exemplo automaticamente.
+É possível digitar manualmente Grêmio 2×0 Mirassol, Cruzeiro 0×1 Internacional e Santos 0×0 Botafogo no laboratório independente. Com os demais jogos livres, esse fluxo explora as três opções-base de cada um desses sete jogos e mostra as classificações projetadas. Esses placares não filtram nem alteram as combinações geradas pelos desejos de queda/salvação. Não há botão para preencher o exemplo automaticamente.
 
 ### 5.7 Estados sem resultado
 
-Quando nenhuma combinação atende a todos os desejos, a interface informa que as escolhas não podem ocorrer juntas com a tabela atual e mostra a mensagem de que não há cenário com os placares-base. Ela sugere fixar placares exatos, pois placares-base simplificados podem não reproduzir vantagens de saldo. A sugestão não prova que a combinação desejada passe a ser possível: deve-se preencher resultados plausíveis e recalcular.
+Quando nenhuma combinação atende a todos os desejos, a interface informa que as escolhas não podem ocorrer juntas com os placares-base e deixa claro que o laboratório de placares exatos é independente. Para explorar um palpite detalhado, a pessoa pode usar a seção separada de placares parciais.
 
 ## 6. Projeções de palpites de IA
 
@@ -161,9 +167,9 @@ Depois de simular, a URL é atualizada com `history.replaceState` e os parâmetr
 | `fica` | IDs separados por vírgula para `wishes.up`. |
 | `placares` | Pares separados por vírgula no formato `HOME-AWAY:golsHome-golsAway`. |
 
-O botão de compartilhar copia a URL atual pela Clipboard API; se o navegador negar, abre um prompt para copiar manualmente. Ao abrir uma URL, IDs desconhecidos são ignorados; placares só são aceitos para jogos existentes e dois inteiros entre 0 e 20. Se um time aparecer em `cai` e `fica`, prevalece `cai`, pois as seleções de `up` conflitantes são removidas na inicialização. O estado da URL restaura os campos e escolhas, mas não executa a simulação automaticamente. O usuário precisa clicar em “Revelar os cenários”.
+O botão de compartilhar copia a URL atual pela Clipboard API; se o navegador negar, abre um prompt para copiar manualmente. Ao abrir uma URL, IDs desconhecidos são ignorados; placares só são aceitos para jogos existentes e dois inteiros entre 0 e 20. Se um time aparecer em `cai` e `fica`, prevalece `cai`, pois as seleções de `up` conflitantes são removidas na inicialização. O estado da URL restaura campos e escolhas, mas não executa nenhuma simulação automaticamente. A pessoa escolhe qual fluxo calcular.
 
-A URL é atualizada na simulação, não a cada interação. Portanto, clicar em “Compartilhar” antes de simular pode copiar estado anterior ou a URL inicial; isso é um ponto a revisar. Limpar escolhas também não atualiza imediatamente a URL.
+A URL é atualizada ao calcular qualquer um dos fluxos ou ao clicar em “Compartilhar”. Assim, o compartilhamento captura o estado corrente de ambos os fluxos, mesmo que só um tenha sido calculado. Os botões de limpar não reescrevem a URL até o próximo cálculo ou compartilhamento.
 
 ## 9. Publicação e execução
 
@@ -180,7 +186,30 @@ A aplicação não precisa de build step. A raiz publicada deve conter `index.ht
 - Os nomes interpolados em HTML passam por `esc`; IDs e classes de dados vêm das estruturas embutidas.
 - Não há dependências npm ou compilação necessária.
 
-## 11. Pontos de atenção para avaliação de bugs
+## 11. Revisão do fluxo de experiência do usuário
+
+### Fluxo recomendado
+
+1. **Explorar a rodada:** a pessoa chega ao simulador de queda/salvação, entende que Remo e Chapecoense já estão fixos e marca os clubes que deseja ver no Z-4 ou fora dele.
+2. **Revelar cenários:** clica em “Revelar os cenários”; os dez jogos são combinados e filtrados pelos desejos. A contagem 3¹⁰ deixa explícito o universo de resultados-base.
+3. **Entender cartões:** vê os quatro rebaixados em cada cenário, os placares e a distinção visual de partidas consideradas próximas ao Z-4. A lista permite ordenar e carregar mais resultados.
+4. **Testar palpites próprios:** em seção separada, informa placares exatos para partidas conhecidas e pede as combinações restantes. O Z-4 e a classificação projetada aparecem para cada combinação, sem aplicar os desejos do fluxo anterior.
+5. **Comparar IAs:** escolhe Copilot, ChatGPT ou Claude em uma terceira experiência independente e vê a projeção determinística daquele conjunto de dez placares.
+6. **Compartilhar:** copia um link que preserva escolhas de queda/salvação e placares parciais para outra pessoa abrir e calcular cada fluxo.
+
+### Heurísticas e melhorias de usabilidade
+
+- Manter títulos, textos de ajuda e botões de ação próprios para “cenários de queda/salvação” e “placares parciais”; os dois estados já não devem compartilhar o mesmo botão de cálculo ou botão de limpar.
+- Explicar perto do contador que os jogos não fixados usam apenas 1×0, 1×1 e 0×1. É uma enumeração didática e finita; a pessoa não escolhe todas as margens de placar possíveis.
+- Desabilitar a geração do laboratório enquanto nenhum placar completo estiver informado e explicar o motivo junto à ação. Um placar incompleto não restringe uma partida.
+- Esconder projeções antigas quando os campos mudarem e exigir recálculo evita a impressão de que a lista acompanha entradas ao vivo.
+- Rotular nos cartões quais jogos vieram dos palpites digitados e quais foram gerados como resultados-base.
+- Testar a leitura da contagem e paginação em celular; 30 cenários por página e 10 placares por cartão são densos, então medir rolagem e legibilidade.
+- O rótulo cinza “não impacta Z-4” é uma aproximação pela posição inicial. Para evitar promessa absoluta, preferir texto como “fora do recorte visual do Z-4” ou confirmar matematicamente a irrelevância daquele jogo no cenário.
+- Fornecer estados visíveis após calcular zero cenários, antes de carregar, e após editar um placar. O primeiro é estado válido, não falha técnica.
+- Dar nomes explícitos aos botões limpar: “Limpar escolhas” e “Limpar placares”, mantendo cada um restrito à própria seção.
+
+## 12. Pontos de atenção para avaliação de bugs
 
 Use esta lista como trilha de revisão, não como declaração de defeitos confirmados:
 
@@ -189,17 +218,17 @@ Use esta lista como trilha de revisão, não como declaração de defeitos confi
 3. **Desempate final:** inspecionar `teams.indexOf(a)` sobre objetos clonados; o valor é `-1` para todas as equipes. Verificar explicitamente se a ordem de origem é o fallback desejado.
 4. **Classificação com placares exatos:** comparar gols, vitórias e saldo para placares acima de 1; confirmar limites de 0–20 e cenários de empate no corte.
 5. **Entradas parciais/inválidas:** avaliar se apagar um dos campos deve remover a fixação imediatamente (comportamento atual), e acessibilidade/feedback de validação dos campos numéricos.
-6. **Separação de funcionalidades (divergência confirmada):** placares exatos hoje alteram as combinações que atendem aos desejos de queda/salvação e são compartilhados nos mesmos parâmetros. O requisito é que os dois fluxos sejam independentes. Definir e implementar uma saída própria para placares exatos; validar que alterar esses campos não mude a lista de cenários de queda/salvação, e vice-versa.
-7. **Enumeração:** confirmar quantidade máxima, filtro de desejos, ausência de duplicatas e responsividade com 59.049 combinações e listas grandes. Todas as folhas válidas são mantidas em memória.
+6. **Separação dos fluxos:** confirmar que desejos alterados não afetam a saída de placares parciais e que placares alterados não mudam cenários de queda/salvação; limpar cada grupo separadamente.
+7. **Enumeração:** confirmar quantidade máxima, filtro de desejos, ausência de duplicatas e responsividade com 59.049 cenários e com até 19.683 combinações no laboratório que exige ao menos um jogo fixo.
 8. **Regra visual de impacto:** validar se `teams.slice(11)` é a definição correta de “jogo que pode mexer no Z-4”; o rótulo atual não recalcula impacto por cenário.
-9. **Estado e URL:** testar parâmetros repetidos, malformados, conflito `cai`/`fica`, `REM`/`CHA` em `fica`, link aberto em caminho de Pages de projeto, atualização ao limpar e compartilhar antes de simular. O parâmetro `placares` está atualmente acoplado aos desejos e precisará ser revisado ao separar os fluxos.
+9. **Estado e URL:** testar parâmetros repetidos, malformados, conflito `cai`/`fica`, `REM`/`CHA` em `fica`, link aberto em caminho de Pages de projeto e restauração independente dos dois fluxos.
 10. **Ordenação/paginação:** conferir que as três ordenações produzem ordem estável e que a carga incremental não duplica/omite cartões após nova simulação ou troca de ordenação.
 11. **Palpites de IA:** conferir que cada modelo tem exatamente uma chave por jogo e placar inteiro não negativo; validar siglas do CSV e garantir que fallback 0×0 não esconda ausência de dados.
 12. **Recursos externos:** testar escudos e logos sem rede, respostas sem miniaturas, cache expirado/corrompido, falha de `localStorage` e nomes de páginas alterados.
 13. **Inicialização e deploy:** validar que a ordem dos scripts é mantida, todos os arquivos estão no artifact, o Pages está habilitado para GitHub Actions e o workflow falha claramente se um arquivo essencial faltar.
 14. **Acessibilidade e mobile:** testar teclado, foco, leitores de tela, contraste dos resultados esmaecidos, telas estreitas e rolagem automática após simular/selecionar IA.
 
-## 12. Glossário curto
+## 13. Glossário curto
 
 - **Z-4:** quatro posições finais de rebaixamento, posições 17 a 20.
 - **Placar-base:** representação simples de um desfecho livre (1×0, 1×1 ou 0×1); não representa um palpite probabilístico.
