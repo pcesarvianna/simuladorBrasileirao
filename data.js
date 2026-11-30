@@ -1,5 +1,6 @@
 // Tabela após 37 rodadas e partidas da rodada final, conforme CSVs fornecidos.
 window.LEAGUE_DATA = {
+ source:{classification:'Brasileirao - Classificação.csv',fixtures:'Brasileirao - Rodada 38.csv',reference:'Arquivos fornecidos pelo usuário; a data de extração não está registrada e não há sincronização automática.'},
  teams:[
   {id:'FLA',name:'Flamengo',short:'Flamengo',wiki:'Clube de Regatas do Flamengo',pts:81,w:24,gf:76,ga:33,gd:43},
   {id:'PAL',name:'Palmeiras',short:'Palmeiras',wiki:'Sociedade Esportiva Palmeiras',pts:74,w:21,gf:64,ga:29,gd:35},

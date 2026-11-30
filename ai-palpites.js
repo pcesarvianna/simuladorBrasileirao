@@ -2,6 +2,7 @@
 window.AI_PICKS = [
   {
     id: 'copilot', name: 'Copilot', provider: 'Microsoft',
+    sourceFile: 'copilot - palpites da 38ª rodada do Brasileirão 2026.csv',
     description: 'Olho clínico de Copilot', color:'#4f6bed', wash:'#eef0ff',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Microsoft-copilot-2026-seeklogo.svg',
     scores: {
@@ -11,6 +12,7 @@ window.AI_PICKS = [
   },
   {
     id: 'chatgpt', name: 'ChatGPT', provider: 'OpenAI',
+    sourceFile: 'chatgpt-palpites_brasileirao_2026_38_rodada.csv',
     description: 'A leitura do ChatGPT', color:'#16846a', wash:'#eaf6f0',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/ChatGPT-Logo.svg',
     scores: {
@@ -20,6 +22,7 @@ window.AI_PICKS = [
   },
   {
     id: 'claude', name: 'Claude', provider: 'Anthropic',
+    sourceFile: 'claude-palpites_38a_rodada_brasileirao_2026.csv',
     description: 'O palpite de Claude', color:'#c96842', wash:'#fff0e9',
     logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/Claude_AI_symbol.svg',
     scores: {

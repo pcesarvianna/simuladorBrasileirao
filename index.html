@@ -15,6 +15,7 @@
 <body>
   <header class="topbar"><a class="brand" href="#top"><span class="brand-ball">●</span> BOLA<span>DE</span>CRISTAL</a><span class="season">BRASILEIRÃO 2026 <b>•</b> RODADA 38</span></header>
   <main id="top">
+    <p id="fatalError" class="data-error fatal-error" role="alert" hidden></p>
     <section class="hero">
       <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> A ÚLTIMA RODADA VAI PEGAR FOGO</div>
         <h1>O destino está<br>nos seus <em>palpites.</em></h1>
@@ -25,39 +26,43 @@
       <div class="hero-bottom"><span>20 CLUBES</span><span>10 JOGOS</span><span>4 VAGAS NO Z-4</span><span class="tiny-note">um campeonato inteiro em 90 minutos</span></div>
     </section>
     <section class="play-section" id="palpites">
+      <div id="urlNotice" class="url-notice" role="status" aria-live="polite" hidden></div>
       <div class="section-heading"><div><div class="eyebrow dark-eyebrow">SUA BOLA DE CRISTAL</div><h2>Quem vai para o <em>Z-4?</em></h2></div><div class="legend"><span><i class="legend-down">↓</i> Quero rebaixar</span><span><i class="legend-up">↑</i> Quero salvar</span></div></div>
       <p class="section-intro">Toque nos escudos para marcar sua torcida. Remo e Chapecoense já estão matematicamente rebaixados e ficam fixos no Z-4. Você pode escolher mais clubes para cair e quem quer salvar.</p>
+      <p id="dataProvenance" class="data-provenance"></p>
       <div class="wish-grid"><div class="wish-card down-card"><div class="wish-head"><span class="wish-icon">↓</span><div><h3>Quero ver cair</h3><small>Escolha quem termina no Z-4</small></div><span class="wish-count" id="downCount">0</span><button id="clearDown" class="group-clear" type="button">Limpar</button></div><div id="downTeams" class="team-picks"></div></div>
       <div class="wish-card up-card"><div class="wish-head"><span class="wish-icon">↑</span><div><h3>Quero ver escapar</h3><small>Escolha quem precisa ficar na Série A</small></div><span class="wish-count" id="upCount">0</span><button id="clearUp" class="group-clear" type="button">Limpar</button></div><div id="upTeams" class="team-picks"></div></div></div>
-      <div class="actions"><button id="simulate" class="primary-button">🔮 &nbsp; REVELAR OS CENÁRIOS <span>→</span></button><button id="clear" class="text-button">Limpar escolhas</button><div class="possible-hint"><b>3<sup>10</sup></b><span>combinações<br>de resultados-base</span></div></div>
+      <p id="wishSelectionNotice" class="selection-notice" role="status" aria-live="polite" hidden></p><div class="actions"><button id="simulate" class="primary-button">🔮 &nbsp; REVELAR OS CENÁRIOS <span>→</span></button><button id="clear" class="text-button">Limpar escolhas</button><button id="shareChoices" class="text-button" type="button">↗ Compartilhar escolhas</button><div class="possible-hint"><b>3<sup>10</sup></b><span>combinações<br>de resultados-base</span></div></div>
     </section>
     <section id="results" class="results-section" hidden>
-      <div class="results-top"><div><div class="eyebrow dark-eyebrow">O MAPA DO DRAMA</div><h2><span id="resultCount">0</span> caminhos para o seu final</h2><p id="resultSummary"></p></div><button class="share-button" id="share">↗ Compartilhar palpites</button></div>
-      <div class="result-tools"><div class="filter-group"><span>ORDENAR</span><select id="sortResults" aria-label="Ordenar cenários"><option value="interesting">Mais dramáticos</option><option value="wins">Mais vitórias dos mandantes</option><option value="draws">Mais empates</option></select></div><div class="result-meta"><span id="showingCount"></span><button id="showMore" class="more-button">Carregar mais cenários ↓</button></div></div>
-      <div class="impact-legend"><span><i class="impact-dot"></i> Jogo que pode mexer no Z-4</span><span><i class="nonimpact-dot"></i> Cinza: não impacta o rebaixamento</span></div>
-      <div id="scenarioList" class="scenario-list"></div><p class="empty-state" id="noResults" hidden>Nenhum cenário bate com essas escolhas usando os placares-base. O simulador de placares exatos é independente e não altera esta lista. 🥅</p>
-      <div class="method-note"><b>⚙ Como calculamos:</b> cada jogo usa um placar-base: 1×0, 1×1 ou 0×1. Gols pró, gols contra e saldo são atualizados a partir desses placares. A classificação usa pontos, vitórias, saldo e gols pró; confronto direto e cartões não estão na base.</div>
+      <div class="results-top"><div><div class="eyebrow dark-eyebrow">O MAPA DO DRAMA</div><h2 id="resultTitle" tabindex="-1" aria-live="polite"><span id="resultCount">0</span> caminhos para o seu final</h2><p id="resultSummary" aria-live="polite"></p></div><button class="share-button" id="share">↗ Compartilhar palpites</button></div>
+      <div class="result-tools"><div class="filter-group"><span>ORDENAR</span><select id="sortResults" aria-label="Ordenar cenários"><option value="interesting">Mais dramáticos</option><option value="wins">Mais vitórias dos mandantes</option><option value="draws">Mais empates</option></select><small id="sortHelp">Menor diferença de pontos entre 16º e 17º.</small></div><div class="result-meta"><span id="showingCount" aria-live="polite"></span><button id="showMore" class="more-button">Carregar mais cenários ↓</button></div></div>
+      <div class="impact-legend"><span><i class="impact-dot"></i> Alterar este jogo pode mudar o Z-4 neste cenário</span><span><i class="nonimpact-dot"></i> Cinza: alterar o resultado não troca o Z-4 deste cenário</span></div>
+      <div id="scenarioList" class="scenario-list"></div><p class="empty-state" id="noResults" hidden>Ajuste os clubes escolhidos ou os grupos de desejo. O laboratório de placares exatos é independente e não altera esta lista. 🥅</p>
+      <div class="method-note"><b>⚙ Como calculamos:</b> cada jogo usa 1×0, 1×1 ou 0×1. Gols pró, gols contra e saldo são atualizados a partir dos placares. A classificação usa pontos, vitórias, saldo e gols pró. Confronto direto e outros critérios oficiais não estão nesta base; em empate na linha do Z-4, o cenário será marcado como indeterminado.</div>
     </section>
     <section class="score-lab-section" id="placares-exatos">
       <div class="section-heading"><div><div class="eyebrow dark-eyebrow">SEU PALPITE DE PLACARES</div><h2>Já tem placares <em>exatos?</em></h2></div></div>
       <p class="section-intro">Este desafio é independente de quem você marcou para cair ou escapar. Trave os placares que já imaginou e veja as combinações possíveis para os jogos restantes.</p>
       <div class="score-locker"><button class="score-lock-toggle" id="toggleScorePanel" type="button" aria-expanded="false"><span class="score-lock-icon">✎</span><span><b>Informe seus placares parciais</b><small>Os outros jogos variam entre vitória, empate e derrota</small></span><span class="score-lock-plus">+</span></button><div id="scorePanel" class="score-panel" hidden><p>Placar digitado é usado integralmente. Jogo sem placar usa 1×0, 1×1 ou 0×1. Preencha ao menos um jogo para gerar as combinações restantes.</p><div id="scoreInputs" class="score-inputs"></div><div class="score-lab-actions"><button id="simulateScores" class="primary-button" type="button">🎯 &nbsp; GERAR COMBINAÇÕES RESTANTES <span>→</span></button><button id="clearFixedScores" class="text-button" type="button">Limpar placares</button><div class="possible-hint"><b>3<sup id="scoreFreeMatchCount">10</sup></b><span>combinações<br>por jogos restantes</span></div><button id="shareScores" class="share-button" type="button">↗ Compartilhar placares</button></div></div></div>
-      <div id="scoreResults" class="score-results" hidden><div class="score-results-heading"><h3><span id="scoreResultCount">0</span> combinações dos jogos restantes</h3><span id="scoreShowingCount"></span></div><div id="scoreScenarioList" class="score-scenario-list"></div><button id="scoreShowMore" class="more-button" type="button" hidden>Carregar mais combinações ↓</button></div>
+      <div id="scoreInputNotice" class="score-input-notice" role="status" aria-live="polite" hidden></div><div id="scoreResults" class="score-results" hidden><div class="score-results-heading"><h3 id="scoreResultTitle" tabindex="-1" aria-live="polite"><span id="scoreResultCount">0</span> combinações dos jogos restantes</h3><span id="scoreShowingCount" aria-live="polite"></span></div><div id="scoreScenarioList" class="score-scenario-list"></div><button id="scoreShowMore" class="more-button" type="button" hidden>Carregar mais combinações ↓</button></div>
     </section>
     <section class="ai-section" id="duelo-ias">
-      <div class="ai-heading"><div><div class="eyebrow dark-eyebrow">MESA-REDONDA DIGITAL</div><h2>Qual IA prevê o <em>Z-4?</em></h2><p>Escolha um palpite e veja a tabela final que os placares projetam. Três inteligências, uma rodada de tirar o fôlego.</p></div><div class="ai-stamp" aria-hidden="true">🤖<span>RODADA<br>DE PALPITES</span></div></div>
+      <div class="ai-heading"><div><div class="eyebrow dark-eyebrow">MESA-REDONDA DIGITAL</div><h2>Qual IA prevê o <em>Z-4?</em></h2><p>Compare palpites estáticos importados de CSVs fornecidos; não são consultas ao vivo. Três leituras, uma rodada de tirar o fôlego.</p></div><div class="ai-stamp" aria-hidden="true">🤖<span>RODADA<br>DE PALPITES</span></div></div>
       <div class="ai-picker" id="aiPicker" role="group" aria-label="Escolha o palpite de uma inteligência artificial"></div>
+      <p id="aiDataWarning" class="data-error" role="alert" hidden></p>
       <div class="ai-board" id="aiBoard" hidden>
-        <div class="ai-board-head"><div id="aiSelectedModel"></div><div class="ai-table-callout"><span>NA DEGOLA</span><strong id="aiRelegatedCount">4</strong><small>times no Z-4</small></div></div>
-        <div class="ai-z4" id="aiZ4"></div>
+        <div class="ai-board-head"><div id="aiSelectedModel"></div><div class="ai-table-callout"><span id="aiZ4Label">NA DEGOLA</span><strong id="aiRelegatedCount">4</strong><small>times no Z-4</small></div></div>
+        <div class="ai-z4" id="aiZ4"></div><p id="aiTieWarning" class="tie-warning" role="status" hidden>Empate no corte do Z-4: a posição depende de critérios de desempate que não estão nos dados.</p>
         <div class="ai-columns"><div class="ai-table-card"><div class="ai-card-title"><span>🏆</span><div><h3>Classificação projetada</h3><small>Pontos após a 38ª rodada</small></div></div><div class="table-scroll"><table class="standings-table"><thead><tr><th>#</th><th>CLUBE</th><th>PTS</th><th>V</th><th>SG</th><th>GP</th></tr></thead><tbody id="aiStandings"></tbody></table></div><div class="ai-table-legend"><span><i></i> Rebaixados</span><span>Critérios: pontos · vitórias · saldo · gols pró</span></div></div>
           <div class="ai-score-card"><div class="ai-card-title"><span>🎯</span><div><h3>Os palpites da rodada</h3><small>Placares previstos pela IA</small></div></div><div id="aiScores" class="ai-scores"></div><p class="ai-note">Projeção baseada nos placares informados nos CSVs. Empates em todos os critérios disponíveis podem depender de confronto direto, que não está na base.</p></div></div>
       </div>
     </section>
     <section class="fixtures-section"><div class="eyebrow dark-eyebrow">A DECISÃO É AGORA</div><h2>Os jogos da <em>rodada final</em></h2><div id="fixtures" class="fixtures-grid"></div><p class="fixture-date">Todos os jogos às 21h30 · quarta-feira, 2 de dezembro</p></section>
   </main>
-  <footer><span class="brand">BOLA<span>DE</span>CRISTAL</span><span>Feito para sofrer junto. ⚽</span><span>Simulador de brincadeira · 2026</span></footer>
+  <footer><span class="brand">BOLA<span>DE</span>CRISTAL</span><span>Feito para sofrer junto. ⚽</span><span>Simulador de brincadeira · 2026</span><small>Dados estáticos fornecidos pelo usuário; não há atualização automática.</small></footer>
   <script src="data.js"></script>
   <script src="ai-palpites.js"></script>
+  <script src="league-engine.js"></script>
   <script src="app.js"></script>
 </body></html>

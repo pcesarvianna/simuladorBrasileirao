@@ -7,7 +7,7 @@
 
 A avaliação é um bom diagnóstico de produto: separa bugs de implementação, limites de domínio e questões de UX; apresenta passos para reproduzir os problemas mais importantes; e explicita o que não foi verificado. A priorização de confiança no resultado antes de melhorias cosméticas é adequada.
 
-Na leitura do código atual, os principais achados continuam presentes:
+Na versão observada pela avaliação, os principais achados estavam presentes. O estado após as correções desta rodada está registrado abaixo.
 
 | Achado | Situação na versão local | Parecer |
 | --- | --- | --- |
@@ -20,9 +20,30 @@ Na leitura do código atual, os principais achados continuam presentes:
 | R4 — resumo de zero cenários amplo demais | Confirmado: o resumo ainda diz que os desejos não podem ocorrer “com a tabela atual”, embora a busca use apenas três placares-base por jogo. | Ajustar a mensagem para delimitar o modelo. |
 | Documentação de placares | A avaliação aponta corretamente o risco de afirmar que a tabela completa aparece em cada cartão de placares. A interface mostra jogos e Z-4; o cálculo interno constrói uma tabela completa. | Distinguir “tabela calculada” de “tabela exibida” nos documentos. |
 
-As constatações sobre contagens, tempo de execução, layout estreito, rede e escudos devem ser tratadas como evidência da execução da avaliação, não como garantia para todo navegador ou dispositivo. O próprio relatório registra essa limitação, o que é adequado.
+As constatações sobre contagens, tempo de execução, layout estreito, rede e escudos são evidência da execução da avaliação, não garantia para todo navegador ou dispositivo. O relatório registra essa limitação, o que é adequado.
 
-## 2. Diretrizes para as mudanças
+## 2. Estado após as correções
+
+| Item | Estado | Mudança/limite |
+| --- | --- | --- |
+| P0.1 / B1 | Implementado | A lista de cenários é esvaziada antes de cada cálculo; escolhas alteradas escondem a lista antiga. O novo cálculo atualiza a contagem e o estado vazio. |
+| P0.2 / R4 | Implementado | Resumo e mensagem vazia dizem que zero cenários vale para os placares-base, não para todo placar real. |
+| P0.3 / R1 | Implementado parcialmente | Ordem inicial virou critério explícito; empate completo no corte é marcado; cenários que atendem escolhas somente dependendo desse desempate aparecem como provisórios. Critérios oficiais seguem indisponíveis. |
+| P1.1 / B2 | Implementado | Par completo/livre/inválido é classificado; entrada incompleta ou fora dos limites destaca a linha, mostra aviso e bloqueia cálculo. |
+| P1.2 / B3 | Implementado | Parser exige formato numérico completo e faixa 0–20; parâmetros inválidos/repetidos ou escolhas contraditórias recebem aviso. |
+| P1.3 / R2–R3 | Parcial | Arquivos de origem aparecem na interface e a falta de atualização/data é explícita; há validação de 20 clubes, 10 jogos e cobertura dos palpites. Os CSVs e as fontes oficiais não foram conferidos nesta execução. |
+| P1.4 / B4 | Implementado | URLs de escudos já carregadas são reaplicadas aos componentes de IA renderizados depois. |
+| P2.1 / B5 | Implementado | O destaque agora compara as três alternativas do placar-base e só chama de potencialmente relevante se o quarteto do Z-4 mudar. Não cobre placares fora do modelo. |
+| P2.2 | Implementado | Tabela completa pode ser aberta sob demanda nos cartões; ordenação “Mais dramáticos” explica a regra. |
+| P2.3 | Parcial | Adicionados estados acessíveis, foco após cálculo, foco visível, contraste dos cartões esmaecidos, avisos e suporte a movimento reduzido. Auditoria com leitor de tela e dispositivos reais continua pendente. |
+| P3.1 | Implementado | `league-engine.js` centraliza classificação, pontuação, desempate técnico, validação e enumeração compartilhados. |
+| P3.2 | Implementado inicialmente | Sete regressões Node cobrem dados, placares, regras de corte e contagem; o workflow executa validação e testes antes do Pages. Regressões DOM/fluxo completo ainda podem ampliar cobertura. |
+| P3.3 | Parcial | Os cenários armazenam dados compactos e tabelas completas são recalculadas sob demanda. Benchmark em celulares e decisão sobre Web Worker ainda pendentes. |
+| P3.4 | Implementado no workflow | Falha de sintaxe/testes impede deploy; o sucesso de um deploy real após esta alteração ainda precisa ser conferido no Actions/Pages. |
+
+As mudanças de dados são transparentes, mas não equivalem a certificação: a aplicação informa os nomes dos CSVs e que a data de extração não está registrada. A premissa de Remo e Chapecoense fixos precisa ser revalidada ao atualizar os arquivos.
+
+## 3. Diretrizes para as mudanças
 
 1. Não mostrar uma combinação antiga como se ela pertencesse às escolhas atuais.
 2. Não descartar silenciosamente um número que permanece visível no formulário.
@@ -31,7 +52,7 @@ As constatações sobre contagens, tempo de execução, layout estreito, rede e 
 5. Fazer a interface dizer exatamente o que o modelo calcula, o que exibe e o que não sabe.
 6. Evitar aumentar o universo de placares livres sem definir um limite e avaliar o custo de enumeração.
 
-## 3. Plano priorizado
+## 4. Plano priorizado
 
 ### P0 — Confiança nos cenários de queda/salvação
 
@@ -156,7 +177,7 @@ As constatações sobre contagens, tempo de execução, layout estreito, rede e 
 
 **Aceite:** pipeline valida os arquivos esperados e publica uma versão que foi conferida no endereço Pages após o deploy.
 
-## 4. Sequência de entrega sugerida
+## 5. Sequência de entrega sugerida
 
 | Marco | Conteúdo | Dependência/saída |
 | --- | --- | --- |
@@ -166,13 +187,13 @@ As constatações sobre contagens, tempo de execução, layout estreito, rede e 
 | M3 — UX e acessibilidade | P2.1–P2.3, testes com usuários e dispositivos. | Definir linguagem e metas com produto. |
 | M4 — Sustentação | P3.1–P3.4, CI e medição de desempenho. | Usar regras estabilizadas dos marcos anteriores. |
 
-## 5. Fora de escopo até decisão explícita
+## 6. Fora de escopo até decisão explícita
 
 - Gerar todos os placares reais possíveis. O espaço é ilimitado sem um teto de gols; qualquer limite (por exemplo, placares até 5 gols por time) muda o número e o significado dos cenários e precisa de decisão de produto e estudo de desempenho.
 - Usar os resultados como probabilidade, previsão oficial ou orientação de aposta.
 - Misturar automaticamente placares parciais com desejos de queda/salvação. A independência atual deve ser mantida até que exista uma opção claramente nomeada e solicitada.
 - Atualizar palpites por chamada a IA em tempo real sem fonte, metodologia, custo e política de privacidade definidos.
 
-## 6. Como acompanhar o plano
+## 7. Como acompanhar o plano
 
 Para cada item, abrir uma tarefa com: prioridade, responsável, evidência de reprodução, mudança proposta, critério de aceite, teste associado e link para commit/deploy. Fechar o item só depois de reproduzir o caso corrigido e verificar a versão publicada quando a mudança afetar o Pages.
