@@ -2,7 +2,7 @@
 
 **Finalidade:** apoiar avaliação técnica e investigação de defeitos. Este documento descreve o comportamento implementado; não certifica que os dados ou regras reproduzem todos os critérios oficiais da competição.
 
-**Regra de separação:** existem dois fluxos independentes. A escolha de clubes calcula as combinações de resultados-base compatíveis com queda/salvação. A entrada de placares parciais fixa os placares informados e gera todas as combinações possíveis para os demais jogos, exibindo a classificação projetada em cada uma. Alterar ou limpar um fluxo não altera o outro.
+**Regra de separação:** existem dois fluxos independentes. A escolha de clubes calcula as combinações de resultados-base compatíveis com queda/salvação. A entrada de placares parciais fixa os placares informados e gera todas as combinações possíveis para os demais jogos; a tabela completa é calculada, mas a interface apresenta o Z-4 e os placares em cada cartão. Alterar ou limpar um fluxo não altera o outro.
 
 ## 1. Visão geral
 
@@ -131,7 +131,7 @@ Esta regra é uma heurística visual baseada na classificação inicial; não é
 
 É possível digitar manualmente Grêmio 2×0 Mirassol, Cruzeiro 0×1 Internacional e Santos 0×0 Botafogo no laboratório independente. Com os demais jogos livres, esse fluxo explora as três opções-base de cada um desses sete jogos e mostra as classificações projetadas. Esses placares não filtram nem alteram as combinações geradas pelos desejos de queda/salvação. Não há botão para preencher o exemplo automaticamente.
 
-### 5.7 Estados sem resultado
+### 5.8 Estados sem resultado
 
 Quando nenhuma combinação atende a todos os desejos, a interface informa que as escolhas não podem ocorrer juntas com os placares-base e deixa claro que o laboratório de placares exatos é independente. Para explorar um palpite detalhado, a pessoa pode usar a seção separada de placares parciais.
 
@@ -193,7 +193,7 @@ A aplicação não precisa de build step. A raiz publicada deve conter `index.ht
 1. **Explorar a rodada:** a pessoa chega ao simulador de queda/salvação, entende que Remo e Chapecoense já estão fixos e marca os clubes que deseja ver no Z-4 ou fora dele.
 2. **Revelar cenários:** clica em “Revelar os cenários”; os dez jogos são combinados e filtrados pelos desejos. A contagem 3¹⁰ deixa explícito o universo de resultados-base.
 3. **Entender cartões:** vê os quatro rebaixados em cada cenário, os placares e a distinção visual de partidas consideradas próximas ao Z-4. A lista permite ordenar e carregar mais resultados.
-4. **Testar palpites próprios:** em seção separada, informa placares exatos para partidas conhecidas e pede as combinações restantes. O Z-4 e a classificação projetada aparecem para cada combinação, sem aplicar os desejos do fluxo anterior.
+4. **Testar palpites próprios:** em seção separada, informa placares exatos para partidas conhecidas e pede as combinações restantes. Cada cartão mostra o Z-4 projetado e os placares, sem aplicar os desejos do fluxo anterior.
 5. **Comparar IAs:** escolhe Copilot, ChatGPT ou Claude em uma terceira experiência independente e vê a projeção determinística daquele conjunto de dez placares.
 6. **Compartilhar:** copia um link que preserva escolhas de queda/salvação e placares parciais para outra pessoa abrir e calcular cada fluxo.
 
