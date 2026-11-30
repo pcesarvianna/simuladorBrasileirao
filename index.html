@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c24">
+  <meta name="description" content="Brinque com os cenários da rodada final do Brasileirão 2026 e descubra os placares que salvam ou rebaixam seu time." />
+  <title>Drama da 38ª — Simulador do Brasileirão 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#top"><span class="brand-ball">●</span> BOLA<span>DE</span>CRISTAL</a><span class="season">BRASILEIRÃO 2026 <b>•</b> RODADA 38</span></header>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> A ÚLTIMA RODADA VAI PEGAR FOGO</div>
+        <h1>O destino está<br>nos seus <em>palpites.</em></h1>
+        <p>Escolha quem cai, quem fica. A gente cruza os resultados possíveis e mostra cada caminho até o apito final.</p>
+        <a class="scroll-link" href="#palpites">MONTE SEU ROTEIRO <span>↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="stadium-light light-a"></div><div class="stadium-light light-b"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="pitch"><div class="pitch-line"></div><div class="center-circle"></div><div class="pitch-box box-left"></div><div class="pitch-box box-right"></div><div class="penalty-spot spot-left"></div><div class="penalty-spot spot-right"></div></div><div class="big-ball">⚽</div><div class="art-tag">38ª<br><small>RODADA</small></div></div>
+      <div class="hero-bottom"><span>20 CLUBES</span><span>10 JOGOS</span><span>4 VAGAS NO Z-4</span><span class="tiny-note">um campeonato inteiro em 90 minutos</span></div>
+    </section>
+    <section class="play-section" id="palpites">
+      <div class="section-heading"><div><div class="eyebrow dark-eyebrow">SUA BOLA DE CRISTAL</div><h2>Quem vai para o <em>Z-4?</em></h2></div><div class="legend"><span><i class="legend-down">↓</i> Quero rebaixar</span><span><i class="legend-up">↑</i> Quero salvar</span></div></div>
+      <p class="section-intro">Toque nos escudos para marcar sua torcida. Pode escolher mais de um em cada lado — ou deixar a tabela decidir tudo.</p>
+      <div class="wish-grid"><div class="wish-card down-card"><div class="wish-head"><span class="wish-icon">↓</span><div><h3>Quero ver cair</h3><small>Escolha quem termina no Z-4</small></div><span class="wish-count" id="downCount">0</span></div><div id="downTeams" class="team-picks"></div></div>
+      <div class="wish-card up-card"><div class="wish-head"><span class="wish-icon">↑</span><div><h3>Quero ver escapar</h3><small>Escolha quem precisa ficar na Série A</small></div><span class="wish-count" id="upCount">0</span></div><div id="upTeams" class="team-picks"></div></div></div>
+      <div class="actions"><button id="simulate" class="primary-button">🔮 &nbsp; REVELAR OS CENÁRIOS <span>→</span></button><button id="clear" class="text-button">Limpar escolhas</button><div class="possible-hint"><b>3<sup>10</sup></b><span>combinações<br>possíveis</span></div></div>
+    </section>
+    <section id="results" class="results-section" hidden>
+      <div class="results-top"><div><div class="eyebrow dark-eyebrow">O MAPA DO DRAMA</div><h2><span id="resultCount">0</span> caminhos para o seu final</h2><p id="resultSummary"></p></div><button class="share-button" id="share">↗ Compartilhar palpites</button></div>
+      <div class="result-tools"><div class="filter-group"><span>ORDENAR</span><select id="sortResults" aria-label="Ordenar cenários"><option value="interesting">Mais dramáticos</option><option value="wins">Mais vitórias dos mandantes</option><option value="draws">Mais empates</option></select></div><div class="result-meta"><span id="showingCount"></span><button id="showMore" class="more-button">Carregar mais cenários ↓</button></div></div>
+      <div id="scenarioList" class="scenario-list"></div><p class="empty-state" id="noResults" hidden>Nenhum cenário atende todas as escolhas. Que tal trocar um palpite? 🥅</p>
+      <div class="method-note"><b>⚙ Como calculamos:</b> cada jogo tem três resultados possíveis (vitória da casa, empate ou vitória visitante), com placares-base 1×0, 1×1 e 0×1. A classificação usa pontos, vitórias, saldo e gols pró. Critérios como confronto direto e cartões não estão disponíveis na base, então cenários empatados nesses critérios podem mudar.</div>
+    </section>
+    <section class="fixtures-section"><div class="eyebrow dark-eyebrow">A DECISÃO É AGORA</div><h2>Os jogos da <em>rodada final</em></h2><div id="fixtures" class="fixtures-grid"></div><p class="fixture-date">Todos os jogos às 21h30 · quarta-feira, 2 de dezembro</p></section>
+  </main>
+  <footer><span class="brand">BOLA<span>DE</span>CRISTAL</span><span>Feito para sofrer junto. ⚽</span><span>Simulador de brincadeira · 2026</span></footer>
+  <script src="app.js"></script>
+</body></html>
