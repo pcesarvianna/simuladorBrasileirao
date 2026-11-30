@@ -22,6 +22,28 @@
     try{const titles=teams.map(t=>t.wiki.replace(/ /g,'_')).join('|');const url=`https://pt.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=128&titles=${encodeURIComponent(titles)}&origin=*`;const response=await fetch(url);if(!response.ok)throw new Error('Wikimedia indisponível');const data=await response.json();const titleToId=Object.fromEntries(teams.map(t=>[normalizeTitle(t.wiki),t.id]));const urls={};Object.values(data.query?.pages||{}).forEach(page=>{const id=titleToId[normalizeTitle(page.title)];if(id&&page.thumbnail?.source){urls[id]=page.thumbnail.source;showCrest(id,page.thumbnail.source)}});localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),urls}))}catch{}
   }
   loadCrests();
+  const aiPicks=window.AI_PICKS||[];
+  function aiLogo(pick,small=false){return `<span class="ai-logo-wrap${small?' ai-logo-small':''}" style="--ai-accent:${pick.color};--ai-wash:${pick.wash}"><img src="${pick.logo}" alt="" loading="lazy"><span class="ai-logo-fallback">${pick.name.slice(0,1)}</span></span>`}
+  $('#aiPicker').innerHTML=aiPicks.map(pick=>`<button class="ai-choice" type="button" data-ai="${pick.id}" aria-pressed="false" style="--ai-accent:${pick.color};--ai-wash:${pick.wash}">${aiLogo(pick)}<span class="ai-choice-copy"><strong>${esc(pick.name)}</strong><small>${esc(pick.provider)} · 10 palpites</small></span><span class="ai-choice-cta">VER PROJEÇÃO →</span></button>`).join('');
+  function setAiLogoFallback(scope){scope.querySelectorAll('.ai-logo-wrap img').forEach(img=>img.onerror=()=>img.closest('.ai-logo-wrap').classList.add('logo-fallback'))}
+  setAiLogoFallback($('#aiPicker'));
+  function projectedTable(pick){
+    const table=teams.map(t=>({...t})),ix=Object.fromEntries(table.map((t,i)=>[t.id,i]));
+    matches.forEach(([h,a])=>{const score=pick.scores[`${h}-${a}`];if(!score)return;const [gh,ga]=score,home=table[ix[h]],away=table[ix[a]];home.gf+=gh;home.ga+=ga;away.gf+=ga;away.ga+=gh;if(gh>ga){home.pts+=3;home.w+=1}else if(gh<ga){away.pts+=3;away.w+=1}else{home.pts+=1;away.pts+=1}home.gd=home.gf-home.ga;away.gd=away.gf-away.ga});
+    return table.sort((a,b)=>b.pts-a.pts||b.w-a.w||b.gd-a.gd||b.gf-a.gf||teams.indexOf(a)-teams.indexOf(b));
+  }
+  function selectAi(id){
+    const pick=aiPicks.find(item=>item.id===id);if(!pick)return;
+    $('#aiPicker').querySelectorAll('.ai-choice').forEach(button=>{const active=button.dataset.ai===id;button.setAttribute('aria-pressed',active?'true':'false')});
+    const table=projectedTable(pick),relegated=table.slice(16);$('#aiBoard').hidden=false;
+    $('#aiSelectedModel').innerHTML=`<div class="ai-selected">${aiLogo(pick)}<div><strong>${esc(pick.name)} · tabela projetada</strong><small>${esc(pick.description)} — placares previstos para os 10 jogos.</small></div></div>`;setAiLogoFallback($('#aiSelectedModel'));
+    $('#aiRelegatedCount').textContent=relegated.length;
+    $('#aiZ4').innerHTML=relegated.map(team=>`<div class="ai-z4-team">${crest(team.id,'ai-z4-crest')}<span>${esc(short[team.id])}</span><b>CAIU</b></div>`).join('');
+    $('#aiStandings').innerHTML=table.map((team,index)=>`<tr class="${index>=16?'relegated-row':''}"${index>=16?' title="Rebaixado nesta projeção"':''}><td class="rank-cell">${String(index+1).padStart(2,'0')}</td><td class="team-cell"><span class="club-cell">${crest(team.id,'table-crest')}${esc(short[team.id])}</span></td><td class="pts-cell">${team.pts}</td><td>${team.w}</td><td>${team.gd>0?'+':''}${team.gd}</td><td>${team.gf}</td></tr>`).join('');
+    $('#aiScores').innerHTML=matches.map(([h,a])=>{const [gh,ga]=pick.scores[`${h}-${a}`]||[0,0];return `<div class="ai-score-row ${gh!==ga&&((gh>ga&&byId[a].pts>byId[h].pts)||(ga>gh&&byId[h].pts>byId[a].pts))?'upset':''}"><span class="ai-score-team">${crest(h,'ai-score-crest')}<span>${esc(short[h])}</span></span><b class="ai-score-result">${gh} × ${ga}</b><span class="ai-score-team">${crest(a,'ai-score-crest')}<span>${esc(short[a])}</span></span></div>`}).join('');
+    $('#aiBoard').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  $('#aiPicker').addEventListener('click',e=>{const button=e.target.closest('.ai-choice');if(button)selectAi(button.dataset.ai)});
   document.addEventListener('click',e=>{const b=e.target.closest('.team-chip');if(!b)return;const {team,kind}=b.dataset;if(fixedDown.has(team))return;const other=kind==='down'?'up':'down';if(wishes[kind].has(team))wishes[kind].delete(team);else{wishes[kind].add(team);wishes[other].delete(team)}syncPicks();});
   function syncPicks(){document.querySelectorAll('.team-chip').forEach(b=>{const on=wishes[b.dataset.kind].has(b.dataset.team);b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on?'true':'false')});$('#downCount').textContent=wishes.down.size;$('#upCount').textContent=wishes.up.size}
   $('#clear').onclick=()=>{wishes.down.clear();fixedDown.forEach(id=>wishes.down.add(id));wishes.up.clear();syncPicks()};
