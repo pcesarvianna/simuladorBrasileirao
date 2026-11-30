@@ -20,4 +20,4 @@ O simulador enumera as 3¹⁰ = 59.049 combinações. Os placares são apenas um
 
 ## Avaliação técnica
 
-Consulte [DOCUMENTACAO_TECNICA.md](DOCUMENTACAO_TECNICA.md) para a descrição completa dos fluxos, regras, dados, publicação, dependências e pontos de atenção para revisão de bugs.
+Consulte [DOCUMENTACAO_TECNICA.md](DOCUMENTACAO_TECNICA.md) para a descrição dos fluxos, regras, dados e dependências. O [PLANO_MELHORIA.md](PLANO_MELHORIA.md) avalia a arquitetura atual, prioriza os riscos e define entregas e critérios de aceite.
