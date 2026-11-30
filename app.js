@@ -12,7 +12,7 @@
   const short=Object.fromEntries(teams.map(t=>[t.id,t.short]));
   const relegationContenders=new Set(teams.slice(11).map(t=>t.id));
   function crest(id,scale=''){return `<span class="crest ${scale}" data-crest="${id}" aria-hidden="true"><span class="crest-letter">${id.slice(0,1)}</span></span>`}
-  function teamButton(team,kind){const fixed=fixedDown.has(team.id);return `<button class="team-chip${fixed?' fixed-team':''}" data-team="${team.id}" data-kind="${kind}" aria-pressed="false"${fixed?' title="Rebaixado matematicamente — fixo no Z-4"':''}${fixed&&kind==='up'?' disabled':''}>${crest(team.id,'pick-crest')}<span>${esc(team.short)}</span>${fixed?`<span class="fixed-tag">${kind==='down'?'FIXO':'CAIU'}</span>`:''}<span class="pick-mark"></span></button>`}
+  function teamButton(team,kind){const fixed=fixedDown.has(team.id);return `<button class="team-chip${fixed&&kind==='up'?' fixed-team':''}" data-team="${team.id}" data-kind="${kind}" aria-pressed="false"${fixed?' title="Rebaixado matematicamente — fixo no Z-4"':''}${fixed&&kind==='down'?' aria-disabled="true"':''}${fixed&&kind==='up'?' disabled':''}>${crest(team.id,'pick-crest')}<span>${esc(team.short)}</span>${fixed&&kind==='up'?'<span class="fixed-tag">CAIU</span>':''}<span class="pick-mark"></span></button>`}
   $('#downTeams').innerHTML=teams.map(t=>teamButton(t,'down')).join('');
   $('#upTeams').innerHTML=teams.map(t=>teamButton(t,'up')).join('');
   $('#fixtures').innerHTML=matches.map(([h,a])=>`<div class="fixture"><span class="fixture-team">${crest(h,'fixture-crest')}<span>${esc(short[h])}</span></span><b>×</b><span class="fixture-team">${crest(a,'fixture-crest')}<span>${esc(short[a])}</span></span></div>`).join('');
