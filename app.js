@@ -23,7 +23,6 @@
   function updateFreeMatchCount(){const count=matches.filter(([h,a])=>!exactScores[`${h}-${a}`]).length;$('#freeMatchCount').textContent=count;}
   $('#scoreInputs').addEventListener('input',e=>{const input=e.target.closest('input[data-fixture]');if(!input)return;const key=input.dataset.fixture,fields=[...$('#scoreInputs').querySelectorAll(`input[data-fixture="${key}"]`)];if(fields.every(field=>field.value!==''&&field.checkValidity()))exactScores[key]=fields.map(field=>Number(field.value));else delete exactScores[key];updateFreeMatchCount()});
   $('#toggleScorePanel').onclick=()=>{const open=$('#scorePanel').hidden;$('#scorePanel').hidden=!open;$('#toggleScorePanel').setAttribute('aria-expanded',open?'true':'false');$('#toggleScorePanel').classList.toggle('open',open)};
-  $('#applyInterGremioExample').onclick=()=>{Object.assign(exactScores,{'GRE-MIR':[2,0],'CRU-INT':[0,1],'SAN-BOT':[0,0]});renderScoreInputs()};
   $('#clearFixedScores').onclick=()=>{Object.keys(exactScores).forEach(key=>delete exactScores[key]);renderScoreInputs()};
   renderScoreInputs();
   function showCrest(id,url){crestUrls[id]=url;document.querySelectorAll(`.crest[data-crest="${id}"]`).forEach(holder=>{if(holder.querySelector('img'))return;const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onload=()=>holder.classList.add('has-image');img.onerror=()=>img.remove();holder.append(img)})}
