@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -24,6 +25,7 @@ jobs:
       - name: Preparar arquivos estáticos
         uses: actions/upload-pages-artifact@v5
         with:
+          name: github-pages
           path: .
       - name: Publicar
         id: deployment
