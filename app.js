@@ -1,7 +1,8 @@
 (() => {
   const {teams,matches}=window.LEAGUE_DATA;
   const byId=Object.fromEntries(teams.map(t=>[t.id,t]));
-  const wishes={down:new Set(),up:new Set()};
+  const fixedDown=new Set(['REM','CHA']);
+  const wishes={down:new Set(fixedDown),up:new Set()};
   const outcomes=[{label:'CASA',home:1,away:0,ptsH:3,ptsA:0,wH:1,wA:0},{label:'EMPATE',home:1,away:1,ptsH:1,ptsA:1,wH:0,wA:0},{label:'FORA',home:0,away:1,ptsH:0,ptsA:3,wH:0,wA:1}];
   let scenarios=[],shown=0,limit=60;
   const crestUrls={};
@@ -9,7 +10,7 @@
   const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const short=Object.fromEntries(teams.map(t=>[t.id,t.short]));
   function crest(id,scale=''){return `<span class="crest ${scale}" data-crest="${id}" aria-hidden="true"><span class="crest-letter">${id.slice(0,1)}</span></span>`}
-  function teamButton(team,kind){return `<button class="team-chip" data-team="${team.id}" data-kind="${kind}" aria-pressed="false">${crest(team.id,'pick-crest')}<span>${esc(team.short)}</span><span class="pick-mark"></span></button>`}
+  function teamButton(team,kind){const fixed=fixedDown.has(team.id);return `<button class="team-chip${fixed?' fixed-team':''}" data-team="${team.id}" data-kind="${kind}" aria-pressed="false"${fixed?' title="Rebaixado matematicamente — fixo no Z-4"':''}${fixed&&kind==='up'?' disabled':''}>${crest(team.id,'pick-crest')}<span>${esc(team.short)}</span>${fixed?`<span class="fixed-tag">${kind==='down'?'FIXO':'CAIU'}</span>`:''}<span class="pick-mark"></span></button>`}
   $('#downTeams').innerHTML=teams.map(t=>teamButton(t,'down')).join('');
   $('#upTeams').innerHTML=teams.map(t=>teamButton(t,'up')).join('');
   $('#fixtures').innerHTML=matches.map(([h,a])=>`<div class="fixture"><span class="fixture-team">${crest(h,'fixture-crest')}<span>${esc(short[h])}</span></span><b>×</b><span class="fixture-team">${crest(a,'fixture-crest')}<span>${esc(short[a])}</span></span></div>`).join('');
@@ -21,9 +22,9 @@
     try{const titles=teams.map(t=>t.wiki.replace(/ /g,'_')).join('|');const url=`https://pt.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=128&titles=${encodeURIComponent(titles)}&origin=*`;const response=await fetch(url);if(!response.ok)throw new Error('Wikimedia indisponível');const data=await response.json();const titleToId=Object.fromEntries(teams.map(t=>[normalizeTitle(t.wiki),t.id]));const urls={};Object.values(data.query?.pages||{}).forEach(page=>{const id=titleToId[normalizeTitle(page.title)];if(id&&page.thumbnail?.source){urls[id]=page.thumbnail.source;showCrest(id,page.thumbnail.source)}});localStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),urls}))}catch{}
   }
   loadCrests();
-  document.addEventListener('click',e=>{const b=e.target.closest('.team-chip');if(!b)return;const {team,kind}=b.dataset, other=kind==='down'?'up':'down';if(wishes[kind].has(team))wishes[kind].delete(team);else{wishes[kind].add(team);wishes[other].delete(team)}syncPicks();});
+  document.addEventListener('click',e=>{const b=e.target.closest('.team-chip');if(!b)return;const {team,kind}=b.dataset;if(fixedDown.has(team))return;const other=kind==='down'?'up':'down';if(wishes[kind].has(team))wishes[kind].delete(team);else{wishes[kind].add(team);wishes[other].delete(team)}syncPicks();});
   function syncPicks(){document.querySelectorAll('.team-chip').forEach(b=>{const on=wishes[b.dataset.kind].has(b.dataset.team);b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on?'true':'false')});$('#downCount').textContent=wishes.down.size;$('#upCount').textContent=wishes.up.size}
-  $('#clear').onclick=()=>{wishes.down.clear();wishes.up.clear();syncPicks()};
+  $('#clear').onclick=()=>{wishes.down.clear();fixedDown.forEach(id=>wishes.down.add(id));wishes.up.clear();syncPicks()};
   function compute(code){
     const table=teams.map(t=>({...t}));const ix=Object.fromEntries(table.map((t,i)=>[t.id,i]));
     matches.forEach(([h,a],i)=>{const o=outcomes[code[i]],home=table[ix[h]],away=table[ix[a]];home.pts+=o.ptsH;away.pts+=o.ptsA;home.w+=o.wH;away.w+=o.wA;home.gf+=o.home;home.ga+=o.away;away.gf+=o.away;away.ga+=o.home;home.gd=home.gf-home.ga;away.gd=away.gf-away.ga});
