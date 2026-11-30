@@ -1,0 +1,39 @@
+(() => {
+  const {teams,matches}=window.LEAGUE_DATA;
+  const byId=Object.fromEntries(teams.map(t=>[t.id,t]));
+  const wishes={down:new Set(),up:new Set()};
+  const outcomes=[{label:'CASA',home:1,away:0,ptsH:3,ptsA:0,wH:1,wA:0},{label:'EMPATE',home:1,away:1,ptsH:1,ptsA:1,wH:0,wA:0},{label:'FORA',home:0,away:1,ptsH:0,ptsA:3,wH:0,wA:1}];
+  let scenarios=[],shown=0,limit=60;
+  const $=s=>document.querySelector(s);
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const short=Object.fromEntries(teams.map(t=>[t.id,t.short]));
+  function teamButton(team,kind){return `<button class="team-chip" data-team="${team.id}" data-kind="${kind}" aria-pressed="false"><span class="crest">${team.id.slice(0,1)}</span><span>${esc(team.short)}</span><span class="pick-mark"></span></button>`}
+  $('#downTeams').innerHTML=teams.map(t=>teamButton(t,'down')).join('');
+  $('#upTeams').innerHTML=teams.map(t=>teamButton(t,'up')).join('');
+  $('#fixtures').innerHTML=matches.map(([h,a])=>`<div class="fixture"><span>${esc(short[h])}</span><b>×</b><span>${esc(short[a])}</span></div>`).join('');
+  document.addEventListener('click',e=>{const b=e.target.closest('.team-chip');if(!b)return;const {team,kind}=b.dataset, other=kind==='down'?'up':'down';if(wishes[kind].has(team))wishes[kind].delete(team);else{wishes[kind].add(team);wishes[other].delete(team)}syncPicks();});
+  function syncPicks(){document.querySelectorAll('.team-chip').forEach(b=>{const on=wishes[b.dataset.kind].has(b.dataset.team);b.classList.toggle('selected',on);b.setAttribute('aria-pressed',on?'true':'false')});$('#downCount').textContent=wishes.down.size;$('#upCount').textContent=wishes.up.size}
+  $('#clear').onclick=()=>{wishes.down.clear();wishes.up.clear();syncPicks()};
+  function compute(code){
+    const table=teams.map(t=>({...t}));const ix=Object.fromEntries(table.map((t,i)=>[t.id,i]));
+    matches.forEach(([h,a],i)=>{const o=outcomes[code[i]],home=table[ix[h]],away=table[ix[a]];home.pts+=o.ptsH;away.pts+=o.ptsA;home.w+=o.wH;away.w+=o.wA;home.gf+=o.home;home.ga+=o.away;away.gf+=o.away;away.ga+=o.home;home.gd=home.gf-home.ga;away.gd=away.gf-away.ga});
+    table.sort((a,b)=>b.pts-a.pts||b.w-a.w||b.gd-a.gd||b.gf-a.gf||teams.indexOf(a)-teams.indexOf(b));
+    const relegated=new Set(table.slice(16).map(t=>t.id));
+    if([...wishes.down].some(id=>!relegated.has(id))||[...wishes.up].some(id=>relegated.has(id)))return null;
+    const results=code.split('').map(Number);let homes=0,draws=0;results.forEach(n=>n===0?homes++:n===1?draws++:null);
+    const cutoffGap=table[15].pts-table[16].pts;
+    return {code,relegated:table.slice(16).map(t=>t.id),results,homes,draws,interesting:-cutoffGap,table};
+  }
+  function simulate(){
+    scenarios=[];const buf=[];function visit(prefix){if(prefix.length===matches.length){const s=compute(prefix);if(s)buf.push(s);return}for(let n=0;n<3;n++)visit(prefix+n)}visit('');scenarios=buf;
+    $('#results').hidden=false;$('#resultCount').textContent=scenarios.length.toLocaleString('pt-BR');
+    const down=[...wishes.down].map(id=>short[id]),up=[...wishes.up].map(id=>short[id]);
+    $('#resultSummary').textContent=scenarios.length?`${down.length?`Você quer ver ${down.join(', ')} no Z-4`: 'Sem rebaixamento escolhido'}${up.length?` e salvar ${up.join(', ')}`:''}. Veja os roteiros que realizam esse final.`:'Essas escolhas não podem acontecer juntas com a tabela atual.';
+    $('#noResults').hidden=scenarios.length>0;shown=0;render();$('#results').scrollIntoView({behavior:'smooth',block:'start'});
+    const params=new URLSearchParams();if(down.length)params.set('cai', [...wishes.down].join(','));if(up.length)params.set('fica',[...wishes.up].join(','));history.replaceState(null,'',location.pathname+(params.size?'?'+params:''));
+  }
+  function render(){const mode=$('#sortResults').value;const list=[...scenarios];if(mode==='wins')list.sort((a,b)=>b.homes-a.homes);else if(mode==='draws')list.sort((a,b)=>b.draws-a.draws);else list.sort((a,b)=>b.interesting-a.interesting||a.code.localeCompare(b.code));const end=Math.min(shown+limit,list.length);const batch=list.slice(shown,end);$('#scenarioList').insertAdjacentHTML('beforeend',batch.map((s,i)=>`<article class="scenario-card"><div class="scenario-number">#${(shown+i+1).toString().padStart(2,'0')}</div><div class="scenario-main"><div class="scenario-label">NA DEGOLA <span>${s.relegated.map(id=>esc(short[id])).join(' · ')}</span></div><div class="scenario-matches">${s.results.map((n,j)=>{const [h,a]=matches[j],o=outcomes[n];return `<span class="match-pill ${n===1?'draw':n===0?'home':'away'}" title="${esc(short[h])} ${o.home} × ${o.away} ${esc(short[a])}"><b>${esc(short[h])}</b> ${o.home}×${o.away} <b>${esc(short[a])}</b></span>`}).join('')}</div></div><div class="scenario-stat"><b>${s.homes}</b><span>vitórias da casa</span></div></article>`).join(''));shown=end;$('#showingCount').textContent=`Exibindo ${end.toLocaleString('pt-BR')} de ${scenarios.length.toLocaleString('pt-BR')}`;$('#showMore').hidden=end>=list.length;$('#showMore').textContent=`Carregar mais cenários ↓`}
+  $('#simulate').onclick=simulate;$('#showMore').onclick=render;$('#sortResults').onchange=()=>{shown=0;$('#scenarioList').innerHTML='';render()};
+  $('#share').onclick=async()=>{const url=location.href;try{await navigator.clipboard.writeText(url);$('#share').textContent='✓ Link copiado!';setTimeout(()=>$('#share').textContent='↗ Compartilhar palpites',1800)}catch{prompt('Copie seu link de palpites:',url)}};
+  const params=new URLSearchParams(location.search);for(const id of (params.get('cai')||'').split(',').filter(Boolean))if(byId[id])wishes.down.add(id);for(const id of (params.get('fica')||'').split(',').filter(Boolean))if(byId[id])wishes.up.add(id);for(const id of wishes.down)wishes.up.delete(id);syncPicks();
+})();
